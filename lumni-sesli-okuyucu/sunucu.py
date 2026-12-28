@@ -225,7 +225,11 @@ def seslendir(metin):
     with tempfile.TemporaryDirectory(prefix='lumni-ses-') as dizin:
         dosya = Path(dizin) / 'ses.mp3'
         asyncio.run(edge_tts.Communicate(metin, SES, rate=hiz).save(str(dosya)))
-        oynatici = subprocess.Popen(['ffplay', '-nodisp', '-autoexit', '-loglevel', 'error', '-volume', str(ses_duzeyi), str(dosya)], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        bayrak = getattr(subprocess, 'CREATE_NO_WINDOW', 0) if sys.platform == 'win32' else 0
+        oynatici = subprocess.Popen(
+            ['ffplay', '-nodisp', '-autoexit', '-loglevel', 'error', '-volume', str(ses_duzeyi), str(dosya)],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=bayrak,
+        )
         with AKTIF_OYNATICI_KILIDI:
             AKTIF_OYNATICI = oynatici
         try:
