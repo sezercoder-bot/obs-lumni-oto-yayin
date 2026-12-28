@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Lumni Türkçe Sesli Okuyucu",
+  "version": "1.3.0",
+  "description": "Yayıncı sohbetini Türkçe seslendirir, seri hediyeleri toplar.",
+  "permissions": ["scripting", "storage"],
+  "host_permissions": ["https://app.lumni.live/*", "https://lumni.live/*", "http://127.0.0.1:4796/*"],
+  "background": {"service_worker": "aktarim.js"},
+  "action": {"default_title": "Sesli okuyucu: durdur / başlat"},
+  "content_scripts": [{"matches": ["https://app.lumni.live/*", "https://lumni.live/*"], "js": ["dinleyici.js"], "run_at": "document_idle"}]
+}

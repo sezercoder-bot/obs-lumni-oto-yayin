@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+*.tmp
+config.json
+ayarlar.json
+konum.json
+multistream.log
+obs-sohbet.png
+obs-kaynagi-aktif
+lumni-profil/
+tts-paketleri/
+.env
+*.log
