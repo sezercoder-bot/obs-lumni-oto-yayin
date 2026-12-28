@@ -859,7 +859,16 @@ class StreamLauncherApp:
             lumni_okuyucu_baslat()
             self._lumniyi_otomatik_ac()
             if not is_obs_running():
-                self.obs_proc = subprocess.Popen(["obs"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
+                obs_bin = find_obs_binary()
+                if not obs_bin:
+                    raise FileNotFoundError("Sistemde OBS Studio bulunamadı.")
+                self.obs_proc = subprocess.Popen(
+                    [obs_bin],
+                    cwd=str(Path(obs_bin).parent) if IS_WIN else None,
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    start_new_session=not IS_WIN,
+                )
             self._obs_baglantisini_baslat()
             self.status_var.set("Durum: OBS ve Lumni hazırlanıyor (yayın başlatılmadı)")
         except Exception as e:
@@ -957,8 +966,9 @@ class StreamLauncherApp:
             )
             return
 
-        if not shutil.which("obs"):
-            messagebox.showerror("OBS Bulunamadı", "Sistemde 'obs' komutu bulunamadı.")
+        obs_bin = find_obs_binary()
+        if not obs_bin:
+            messagebox.showerror("OBS Bulunamadı", "Sistemde OBS Studio (obs / obs64.exe) bulunamadı.")
             return
 
         try:
@@ -976,7 +986,10 @@ class StreamLauncherApp:
             )
             if not relaunch:
                 return
-            subprocess.run(["pkill", "-TERM", "-x", "obs"], check=False)
+            if IS_WIN:
+                subprocess.run(["taskkill", "/T", "/F", "/IM", "obs64.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False, creationflags=_WIN_NO_WINDOW)
+            else:
+                subprocess.run(["pkill", "-TERM", "-x", "obs"], check=False)
             time.sleep(2)
 
         try:
@@ -995,10 +1008,11 @@ class StreamLauncherApp:
 
             self._launch_social_stream_ninja()
             self.obs_proc = subprocess.Popen(
-                ["obs", "--startstreaming"],
+                [obs_bin, "--startstreaming"],
+                cwd=str(Path(obs_bin).parent) if IS_WIN else None,
                 stdout=subprocess.DEVNULL,
                 stderr=subprocess.DEVNULL,
-                start_new_session=True,
+                start_new_session=not IS_WIN,
             )
             self._obs_baglantisini_baslat()
             self.status_var.set(msg)
@@ -1051,7 +1065,10 @@ class StreamLauncherApp:
                 stopped.append(name)
 
         if is_obs_running() and "OBS" not in stopped:
-            subprocess.run(["pkill", "-TERM", "-x", "obs"], check=False)
+            if IS_WIN:
+                subprocess.run(["taskkill", "/T", "/F", "/IM", "obs64.exe"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=False, creationflags=_WIN_NO_WINDOW)
+            else:
+                subprocess.run(["pkill", "-TERM", "-x", "obs"], check=False)
             stopped.append("OBS")
 
         if subprocess.run(["systemctl", "--user", "is-active", "--quiet", LUMNI_BIRIMI], check=False).returncode == 0:
